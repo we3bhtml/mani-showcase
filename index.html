@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANI — Multi-Agent Investment Advisory System</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --ink2: #475569;
+    --ink3: #94a3b8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --accent: #3b5bdb;
+    --accent2: #7c3aed;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --border: #e2e8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e1b4b 100%);
+    color: white;
+    padding: 80px 0 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(59,91,219,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(124,58,237,0.1) 0%, transparent 50%);
+    animation: drift 20s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-3%, 2%); }
+  }
+  .hero * { position: relative; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(59,91,219,0.2);
+    border: 1px solid rgba(59,91,219,0.4);
+    color: #93b4ff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 { font-size: 48px; font-weight: 800; margin-bottom: 12px; letter-spacing: -1px; }
+  .hero h1 span { color: #93b4ff; }
+  .hero p { font-size: 18px; color: #cbd5e1; max-width: 600px; margin: 0 auto; }
+
+  /* ── Stats bar ── */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num { font-size: 32px; font-weight: 800; color: #93b4ff; }
+  .stat-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* ── Section ── */
+  section { padding: 60px 0; }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .section-desc {
+    font-size: 16px;
+    color: var(--ink2);
+    max-width: 600px;
+    margin-bottom: 40px;
+  }
+
+  /* ── Problem/Solution ── */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+  .problem-card, .solution-card {
+    padding: 28px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .problem-card {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+  .solution-card {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+  .problem-card h3 { color: var(--red); font-size: 14px; margin-bottom: 12px; }
+  .solution-card h3 { color: var(--green); font-size: 14px; margin-bottom: 12px; }
+  .problem-card li, .solution-card li {
+    font-size: 14px;
+    color: var(--ink2);
+    margin-bottom: 6px;
+    list-style: none;
+    padding-left: 20px;
+    position: relative;
+  }
+  .problem-card li::before { content: '✕'; position: absolute; left: 0; color: var(--red); font-weight: 700; }
+  .solution-card li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+
+  /* ── Workflow ── */
+  .workflow {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    position: relative;
+  }
+  .workflow-step {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .workflow-step:last-child { margin-bottom: 0; }
+  .workflow-step::before {
+    content: '';
+    position: absolute;
+    left: 23px;
+    top: 48px;
+    bottom: -32px;
+    width: 2px;
+    background: var(--border);
+  }
+  .workflow-step:last-child::before { display: none; }
+  .step-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .step-content { flex: 1; }
+  .step-content h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .step-content p { font-size: 14px; color: var(--ink2); }
+  .step-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+    margin-right: 4px;
+  }
+
+  /* ── Agent Grid ── */
+  .agent-section { background: #0f172a; padding: 80px 0; color: white; }
+  .agent-section .section-label { color: #93b4ff; }
+  .agent-section .section-title { color: white; }
+  .agent-section .section-desc { color: #94a3b8; }
+
+  .wave-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #93b4ff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    margin-top: 32px;
+  }
+  .wave-label:first-of-type { margin-top: 0; }
+
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .agent-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 16px;
+    transition: all 0.2s;
+  }
+  .agent-card:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(59,91,219,0.5);
+    transform: translateY(-2px);
+  }
+  .agent-emoji { font-size: 24px; margin-bottom: 6px; }
+  .agent-name { font-size: 14px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .agent-role { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+
+  .agent-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .agent-grid-1 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .agent-card.ceo {
+    background: rgba(59,91,219,0.15);
+    border-color: rgba(59,91,219,0.4);
+  }
+
+  /* ── Flow arrows ── */
+  .flow-arrow {
+    text-align: center;
+    padding: 12px 0;
+    color: #475569;
+    font-size: 20px;
+  }
+
+  /* ── Tech Stack ── */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .tech-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .tech-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .tech-icon { font-size: 28px; margin-bottom: 8px; }
+  .tech-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .tech-desc { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+  /* ── Output Preview ── */
+  .output-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .output-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .output-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.08); transform: translateY(-2px); }
+  .output-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .output-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .output-header h3 { font-size: 14px; font-weight: 700; }
+  .output-body {
+    padding: 16px 20px;
+    font-size: 12px;
+    color: var(--ink2);
+    line-height: 1.7;
+  }
+  .output-body .line { padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
+  .output-body .highlight { color: var(--accent); font-weight: 600; }
+  .output-body .green { color: var(--green); font-weight: 600; }
+  .output-body .red { color: var(--red); font-weight: 600; }
+
+  /* ── Metrics ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+  }
+  .metric-num { font-size: 36px; font-weight: 800; color: var(--accent); }
+  .metric-label { font-size: 13px; color: var(--ink2); margin-top: 4px; }
+  .metric-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+  /* ── Footer ── */
+  footer {
+    background: #0f172a;
+    color: #94a3b8;
+    padding: 40px 0;
+    text-align: center;
+    font-size: 14px;
+  }
+  footer strong { color: white; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 32px; }
+    .problem-grid, .output-grid, .agent-grid { grid-template-columns: 1fr; }
+    .tech-grid, .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats { gap: 24px; }
+    .workflow { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-badge">AI Multi-Agent System</div>
+    <h1>MANI <span>Investment Advisor</span></h1>
+    <p>A 9-agent autonomous AI team that analyzes markets, debates risk, and delivers daily investment reports — running 100% hands-off in the cloud.</p>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">9</div>
+        <div class="stat-label">AI Agents</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">21</div>
+        <div class="stat-label">Assets Tracked</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Data APIs</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">$0.20</div>
+        <div class="stat-label">Daily Cost</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PROBLEM / SOLUTION ══════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">Motivation</div>
+    <div class="section-title">Why I Built This</div>
+    <div class="section-desc">Professional investment analysis costs hundreds per month. I wanted the same quality — automated, personalized, and practically free.</div>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <h3>THE PROBLEM</h3>
+        <ul>
+          <li>Advisory services cost $50-200/month</li>
+          <li>Generic reports don't match my risk profile</li>
+          <li>Single-perspective analysis misses blind spots</li>
+          <li>Manual research takes hours every day</li>
+        </ul>
+      </div>
+      <div class="solution-card">
+        <h3>MY SOLUTION</h3>
+        <ul>
+          <li>Fully autonomous — $6/month total cost</li>
+          <li>Personalized to my conservative style</li>
+          <li>9 agents debate and cross-check each other</li>
+          <li>Reports delivered to inbox before market opens</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ WORKFLOW ══════════ -->
+<section style="background: white;">
+  <div class="container">
+    <div class="section-label">Architecture</div>
+    <div class="section-title">How It Works</div>
+    <div class="section-desc">Every market day, the system runs a 4-stage pipeline — from raw data collection to AI-powered multi-agent analysis.</div>
+
+    <div class="workflow">
+      <div class="workflow-step">
+        <div class="step-icon" style="background:#dbeafe; color:#2563eb;">1</div>
+        <div class="step-content">
+          <h3>Data Collection</h3>
+          <p>Pull real-time data from 5 financial APIs: stock prices, institutional trading flows, revenue reports, macroeconomic indicators, and news.</p>
+          <span class="step-tag" style="background:#dbeafe;color:#2563eb;">yfinance</span>
+          <span class="step-tag" style="background:#dbeafe;color:#2563eb;">FinMind</span>
+          <span class="step-tag" style="background:#dbeafe;color:#2563eb;">Finnhub</span>
+          <span class="step-tag" style="background:#dbeafe;color:#2563eb;">FRED</span>
+          <span class="step-tag" style="background:#dbeafe;color:#2563eb;">RSS</span>
+        </div>
+      </div>
+
+      <div class="workflow-step">
+        <div class="step-icon" style="background:#fef3c7; color:#d97706;">2</div>
+        <div class="step-content">
+          <h3>Quantitative Analysis</h3>
+          <p>Run fundamental analysis (P/E, ROE, dividend safety), technical analysis (RSI, MACD, trend), and institutional flow analysis. Generate composite scores and action signals for each stock.</p>
+          <span class="step-tag" style="background:#fef3c7;color:#d97706;">Fundamentals</span>
+          <span class="step-tag" style="background:#fef3c7;color:#d97706;">Technicals</span>
+          <span class="step-tag" style="background:#fef3c7;color:#d97706;">Scoring</span>
+        </div>
+      </div>
+
+      <div class="workflow-step">
+        <div class="step-icon" style="background:#ede9fe; color:#7c3aed;">3</div>
+        <div class="step-content">
+          <h3>Multi-Agent AI Analysis</h3>
+          <p>9 specialized Claude AI agents analyze the data in 3 waves. Analysts run in parallel, reviewers cross-check, then the CEO synthesizes a final recommendation.</p>
+          <span class="step-tag" style="background:#ede9fe;color:#7c3aed;">Claude API</span>
+          <span class="step-tag" style="background:#ede9fe;color:#7c3aed;">asyncio</span>
+          <span class="step-tag" style="background:#ede9fe;color:#7c3aed;">3-Wave Pipeline</span>
+        </div>
+      </div>
+
+      <div class="workflow-step">
+        <div class="step-icon" style="background:#dcfce7; color:#16a34a;">4</div>
+        <div class="step-content">
+          <h3>Report Generation & Delivery</h3>
+          <p>Morning: HTML email with market overview and agent insights. Afternoon: 14-page PDF with charts, deep analysis, and portfolio tracking. Auto-delivered via Gmail.</p>
+          <span class="step-tag" style="background:#dcfce7;color:#16a34a;">HTML Email</span>
+          <span class="step-tag" style="background:#dcfce7;color:#16a34a;">PDF Report</span>
+          <span class="step-tag" style="background:#dcfce7;color:#16a34a;">Gmail SMTP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ AGENTS ══════════ -->
+<section class="agent-section">
+  <div class="container">
+    <div class="section-label">Multi-Agent System</div>
+    <div class="section-title">The AI Team</div>
+    <div class="section-desc">9 agents with distinct specializations. They don't just analyze — they challenge each other's conclusions.</div>
+
+    <div class="wave-label">Wave 1 — Parallel Analysis (~5s)</div>
+    <div class="agent-grid">
+      <div class="agent-card">
+        <div class="agent-emoji">&#x1F1F9;&#x1F1FC;</div>
+        <div class="agent-name">TW Stock Analyst</div>
+        <div class="agent-role">Index positioning, sector rotation, institutional sentiment</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-emoji">&#x1F1FA;&#x1F1F8;</div>
+        <div class="agent-name">US Market Analyst</div>
+        <div class="agent-role">S&P 500, NASDAQ, semiconductor index, USD trends</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-emoji">&#x20BF;</div>
+        <div class="agent-name">Crypto Analyst</div>
+        <div class="agent-role">BTC/ETH/ADA technicals, on-chain data, DCA timing</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-emoji">&#x1F310;</div>
+        <div class="agent-name">Macro Researcher</div>
+        <div class="agent-role">Interest rates, inflation, GDP, geopolitical risk</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-emoji">&#x1F4C8;</div>
+        <div class="agent-name">Technical Analyst</div>
+        <div class="agent-role">Moving averages, RSI, MACD, volume, support/resistance</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-emoji">&#x1F3AD;</div>
+        <div class="agent-name">Sentiment Analyst</div>
+        <div class="agent-role">Fear/greed, retail vs. institutional flow, market psychology</div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">&#x25BC; &#x25BC; &#x25BC;</div>
+
+    <div class="wave-label">Wave 2 — Review & Challenge (~5s)</div>
+    <div class="agent-grid-2">
+      <div class="agent-card">
+        <div class="agent-emoji">&#x1F6E1;&#xFE0F;</div>
+        <div class="agent-name">Risk Officer</div>
+        <div class="agent-role">Rates risk level (Low/Med/High), flags contradictions between analysts, protective advice for conservative investors</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-emoji">&#x1F50D;</div>
+        <div class="agent-name">Quality Supervisor</div>
+        <div class="agent-role">Checks logical consistency, identifies gaps, rates overall confidence level</div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">&#x25BC;</div>
+
+    <div class="wave-label">Wave 3 — Final Synthesis (~5s)</div>
+    <div class="agent-grid-1">
+      <div class="agent-card ceo">
+        <div class="agent-emoji">&#x1F434;</div>
+        <div class="agent-name">MANI CEO</div>
+        <div class="agent-role">Synthesizes all 8 agents' analyses into final market judgment, actionable advice, and risk assessment — calibrated to user's conservative profile</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ OUTPUT ══════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">Deliverables</div>
+    <div class="section-title">What Gets Delivered</div>
+    <div class="section-desc">Two reports every market day, automatically. Each one shows every agent's individual opinion.</div>
+
+    <div class="output-grid">
+      <div class="output-card">
+        <div class="output-header">
+          <div class="dot" style="background: var(--amber);"></div>
+          <h3>Morning Report (HTML Email) — 7:30 AM</h3>
+        </div>
+        <div class="output-body">
+          <div class="line"><span class="highlight">Global Markets</span> — S&P, NASDAQ, SOX, forex, commodities</div>
+          <div class="line"><span class="highlight">Crypto</span> — BTC/ETH/ADA price + technicals + AI insight</div>
+          <div class="line"><span class="highlight">Taiwan Market</span> — Index, institutional flow summary</div>
+          <div class="line"><span class="highlight">AI Market Mood</span> — Risk level badge + mood assessment</div>
+          <div class="line"><span class="highlight">Agent Insights</span> — Each agent's labeled opinion</div>
+          <div class="line"><span class="highlight">News Digest</span> — Top 4 news with implications</div>
+          <div class="line"><span class="highlight">Morning Advice</span> — Today's action plan</div>
+        </div>
+      </div>
+      <div class="output-card">
+        <div class="output-header">
+          <div class="dot" style="background: var(--accent);"></div>
+          <h3>Afternoon Report (14-page PDF) — 2:30 PM</h3>
+        </div>
+        <div class="output-body">
+          <div class="line"><span class="highlight">Market Overview</span> — KPI cards + institutional charts</div>
+          <div class="line"><span class="highlight">AI Summary</span> — Market recap + risk alerts + tomorrow watch</div>
+          <div class="line"><span class="highlight">Agent Insights</span> — Full page of all agents' opinions</div>
+          <div class="line"><span class="highlight">Watchlist Table</span> — 18 assets with scores + signals</div>
+          <div class="line"><span class="highlight">Stock Deep Dive</span> — Per-stock fundamentals + technicals + sparklines</div>
+          <div class="line"><span class="highlight">ETF Tracking</span> — 5 ETFs with valuation + flow</div>
+          <div class="line"><span class="highlight">Portfolio P&L</span> — Positions, returns, dividends</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TECH STACK ══════════ -->
+<section style="background: white;">
+  <div class="container">
+    <div class="section-label">Technology</div>
+    <div class="section-title">Tech Stack</div>
+    <div class="section-desc">Built with Python, powered by Claude, deployed on GitHub Actions.</div>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-icon">&#x1F40D;</div>
+        <div class="tech-name">Python 3.12</div>
+        <div class="tech-desc">Core language + asyncio</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">&#x1F9E0;</div>
+        <div class="tech-name">Claude API</div>
+        <div class="tech-desc">Sonnet 4.6, 9 agents</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">&#x1F4CA;</div>
+        <div class="tech-name">yfinance</div>
+        <div class="tech-desc">Real-time market data</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">&#x1F3E6;</div>
+        <div class="tech-name">FinMind</div>
+        <div class="tech-desc">TW institutional data</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">&#x1F4C4;</div>
+        <div class="tech-name">fpdf2</div>
+        <div class="tech-desc">PDF report generation</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">&#x1F4C9;</div>
+        <div class="tech-name">matplotlib</div>
+        <div class="tech-desc">Charts & sparklines</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">&#x2699;&#xFE0F;</div>
+        <div class="tech-name">GitHub Actions</div>
+        <div class="tech-desc">Automated scheduling</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">&#x1F4E7;</div>
+        <div class="tech-name">Gmail SMTP</div>
+        <div class="tech-desc">Email delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ METRICS ══════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">Results</div>
+    <div class="section-title">By the Numbers</div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-num">9</div>
+        <div class="metric-label">AI Agents</div>
+        <div class="metric-sub">3-wave parallel execution</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num">~15s</div>
+        <div class="metric-label">Analysis Time</div>
+        <div class="metric-sub">asyncio parallel calls</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num">$6</div>
+        <div class="metric-label">Monthly Cost</div>
+        <div class="metric-sub">vs $50-200 advisory</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num">0</div>
+        <div class="metric-label">Manual Steps</div>
+        <div class="metric-sub">100% autonomous</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="container">
+    <p>Built by <strong>Webber</strong> — demonstrating multi-agent AI orchestration, financial data engineering, and cloud-native automation.</p>
+    <p style="margin-top: 8px; font-size: 12px; color: #64748b;">MANI: Multi-Agent Network Intelligence</p>
+  </div>
+</footer>
+
+</body>
+</html>
